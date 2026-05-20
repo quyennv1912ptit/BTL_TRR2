@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hành Trình Khám Phá Hầm Ngục</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div id="notification"></div>
+
+  <div id="menuScreen" class="screen active">
+    <div class="menu-title">Thoát Khỏi<br>Mê Cung</div>
+    <div class="menu-buttons">
+      <button class="menu-btn btn-start" onclick="startGame()">⚔ Bắt Đầu Khám Phá</button>
+      <button class="menu-btn btn-intro" onclick="showScreen('introScreen')">📜 Hướng Dẫn</button>
+    </div>
+  </div>
+
+  <div id="introScreen" class="screen modal-overlay active" style="background: var(--bg-dark); position:relative;">
+    <div class="modal-box">
+      <div class="modal-title">📜 Quy Tắc Giải Đố</div>
+      <div class="modal-text">
+        Mê cung hoàn toàn bị bịt kín. Nhiệm vụ của bạn là dọn đúng khối đá trên đường chính để thuật toán DFS tìm đến
+        đích.<br><br>
+        <ul class="intro-list">
+          <li>Mê cung này có rất nhiều ngõ cụt, nhưng <strong>chỉ có duy nhất 1 đường đúng</strong> để đến đích.</li>
+          <li>Bạn được cấp <span class="highlight-red">Lượt Phá</span> vừa đúng bằng số lượng Khối Đá nằm trên con đường
+            đúng đó.</li>
+          <li>Bạn có thể <strong>kéo giữ chuột</strong> để phá vỡ các Khối Đá. Có nút <span class="highlight-gold">Hoàn
+              Tác (Undo)</span> để sửa sai.</li>
+          <li><span class="highlight-gold">Thời Gian Tính Sao:</span> Giải càng nhanh sao càng cao. Mỗi 10s trôi qua bạn
+            sẽ mất 1 sao (tối đa 50s = 0 sao). Thời gian sẽ DỪNG khi DFS chạy.</li>
+          <li>DFS ưu tiên: <span class="highlight-blue">Trên → Phải → Dưới → Trái</span>. Nó chắc chắn sẽ đi nhầm vào
+            các ngõ cụt nếu hướng đó được ưu tiên cao hơn và sẽ tự <strong>quay lui (Backtrack - Đổi màu đỏ)</strong>!
+          </li>
+        </ul>
+      </div>
+      <button class="modal-btn" onclick="showScreen('menuScreen')">Đã Hiểu</button>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="hud-level" id="hudLevel">Màn 1 / 5</div>
+        <div class="hud-actions" id="hudActions">LƯỢT PHÁ: 5</div>
+      </div>
+      <div class="timer-container">
+        <div class="timer-fill" id="timerFill"></div>
+        <div class="timer-marker" style="left: 80%"></div>
+        <div class="timer-star" style="left: 80%">5⭐</div>
+        <div class="timer-marker" style="left: 60%"></div>
+        <div class="timer-star" style="left: 60%">4⭐</div>
+        <div class="timer-marker" style="left: 40%"></div>
+        <div class="timer-star" style="left: 40%">3⭐</div>
+        <div class="timer-marker" style="left: 20%"></div>
+        <div class="timer-star" style="left: 20%">2⭐</div>
+        <div class="timer-marker" style="left: 0%"></div>
+        <div class="timer-star" style="left: 0%">1⭐</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="tool-btn tool-destroy">💥 Kéo Để Phá Block</button>
+      <button class="tool-btn tool-undo" id="btnUndo" onclick="undoAction()">↩ Hoàn Tác</button>
+      <div class="tool-separator"></div>
+      <button class="tool-btn tool-run" onclick="runDFS()">▶ Khởi Chạy DFS</button>
+      <button class="tool-btn tool-restart" onclick="restartLevel()">🔄 Chơi Lại</button>
+      <button class="tool-btn tool-random" onclick="generateRandomMap()">🎲 Tạo Map Khác</button>
+      <div class="tool-separator"></div>
+      <button class="tool-btn tool-speed" id="btnSpeed" onclick="toggleSpeed()">⚡ Tốc độ: x1</button>
+      <button class="tool-btn tool-menu" onclick="goMenu()">🏠 Thoát</button>
+      <div class="tool-info">Block: Đỏ | Tường Gốc: Đen</div>
+    </div>
+    <div class="game-area">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="levelEndModal">
+    <div class="modal-box">
+      <div class="modal-title" id="levelEndTitle">Thành Công!</div>
+      <div class="big-stars" id="levelEndStars">⭐⭐⭐⭐⭐</div>
+      <div class="modal-text">Dù DFS có đi lạc bao nhiêu ngõ cụt đi chăng nữa, nhờ bạn dọn đúng lối đi chính, thuật toán
+        đã tìm được đích đến bằng cơ chế Quay Lui!</div>
+      <div class="score-breakdown" id="levelEndScore"></div>
+      <button class="modal-btn" onclick="nextLevel()">Màn Tiếp Theo →</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="gameEndModal">
+    <div class="modal-box">
+      <div class="modal-title">🏆 Phá Đảo Thuật Toán!</div>
+      <div class="modal-text">Bạn đã hiểu rõ cơ chế quay lui của DFS và xuất sắc nhìn thấu các mê cung dưới áp lực thời
+        gian. Chúc mừng Kiến Trúc Sư!</div>
+      <button class="modal-btn" onclick="goMenu()">Về Menu Chính</button>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+
+</html>
